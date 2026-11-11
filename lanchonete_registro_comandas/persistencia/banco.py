@@ -1,33 +1,23 @@
-from pathlib import Path
-
-from sqlalchemy import create_engine, event
+import os
+from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 from sqlalchemy.orm import Session
-
-# Importar o pacote "modelos" carrega todos os modelos ORM e registra seus
-# mapeamentos em Base.metadata, o que é necessário antes de criar as tabelas.
 from modelos import Base
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
-PASTA_DADOS = RAIZ_PROJETO / "dados"
-PASTA_DADOS.mkdir(exist_ok=True)
+URL_BANCO = URL.create(
+    drivername="mysql+pymysql",
+    username=os.getenv("DB_USER", "root"),
+    password=os.getenv("DB_PASSWORD", ""),
+    host=os.getenv("DB_HOST", "localhost"),
+    port=int(os.getenv("DB_PORT", "3306")),
+    database=os.getenv("DB_NAME", "lanchonete")
+)
 
-CAMINHO_BANCO = PASTA_DADOS / "lanchonete.db"
-
-engine = create_engine(f"sqlite:///{CAMINHO_BANCO.as_posix()}")
-
-
-@event.listens_for(engine, "connect")
-def _ativar_chaves_estrangeiras(conexao, registro) -> None:
-    """O SQLite não valida chaves estrangeiras por padrão; ativamos aqui."""
-    cursor = conexao.cursor()
-    cursor.execute("PRAGMA foreign_keys=ON")
-    cursor.close()
-
+engine = create_engine(URL_BANCO)
 
 def criar_tabelas() -> None:
     """Cria as tabelas que ainda não existem no banco."""
     Base.metadata.create_all(engine)
-
 
 def criar_sessao() -> Session:
     """Cria uma nova sessão associada ao banco configurado."""
