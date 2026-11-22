@@ -1,28 +1,47 @@
 erDiagram
+    CATEGORIA ||--o{ PRODUTO : classifica
+    GARCOM ||--o{ ATENDIMENTO : atende
     MESA ||--o{ ATENDIMENTO : possui
     ATENDIMENTO ||--o{ PEDIDO : registra
     PRODUTO ||--o{ PEDIDO : compoe
     ATENDIMENTO ||--o{ PAGAMENTO : recebe
+    PEDIDO ||--o{ HISTORICO_PEDIDO : tem
+
+    CATEGORIA {
+        int id PK
+        string nome UK
+        string descricao
+    }
+
+    GARCOM {
+        int id PK
+        string nome
+        date data_admissao
+    }
 
     MESA {
         int numero PK
         bool ocupada
     }
 
-    ATENDIMENTO {
-        int id PK
-        int mesa_numero FK
-        bool encerrado
-        decimal total
-        decimal total_pago
-        decimal saldo
-    }
-
     PRODUTO {
         int codigo PK
         string nome UK
+        int categoria_id FK
         decimal preco
         bool disponivel
+    }
+
+    ATENDIMENTO {
+        int id PK
+        int mesa_numero FK
+        int garcom_id FK
+        string status
+        datetime data_abertura
+        datetime data_fechamento
+        decimal total
+        decimal total_pago
+        decimal saldo
     }
 
     PEDIDO {
@@ -31,10 +50,22 @@ erDiagram
         int produto_codigo FK
         int quantidade
         decimal valor
+        string status
+        datetime data_hora
     }
 
     PAGAMENTO {
         int id PK
         int atendimento_id FK
         decimal valor
+        string forma_pagamento
+        datetime data_hora
+    }
+
+    HISTORICO_PEDIDO {
+        int id PK
+        int pedido_id FK
+        string status_anterior
+        string status_novo
+        datetime data_hora
     }
