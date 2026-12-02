@@ -20,7 +20,7 @@ Durante um atendimento, é possível registrar os produtos consumidos, acompanha
 
 Após a quitação da conta, o atendimento pode ser encerrado e a mesa volta a ficar disponível. Os atendimentos encerrados permanecem registrados para consulta do histórico.
 
-Os dados são **persistidos em um banco de dados SQLite** (`dados/lanchonete.db`) por meio do **SQLAlchemy ORM**. Os registros permanecem salvos após o encerramento do programa e cada alteração é confirmada no banco (`commit`) pelos serviços.
+Os dados são **persistidos em um banco de dados MySQL** por meio do **SQLAlchemy ORM** (driver PyMySQL). Os registros permanecem salvos após o encerramento do programa e cada alteração é confirmada no banco (`commit`) pelos serviços, com `rollback` em caso de erro. As credenciais de acesso ficam em um arquivo `.env`, fora do controle de versão.
 
 O sistema também permite **bloquear e desbloquear mesas**. Uma mesa bloqueada não pode receber novas comandas, e o bloqueio nunca apaga nem altera os registros das comandas já existentes.
 
@@ -79,9 +79,9 @@ RegistroDeComandas/
     ├── main.py
     ├── aplicacao.py            (sessão do banco + acesso aos serviços)
     ├── formatacao.py
+    ├── teste_banco.py          (verifica a conexão e cria as tabelas)
     ├── requirements.txt
-    │
-    ├── dados/                  (lanchonete.db é gerado automaticamente)
+    ├── .env.example            (modelo das variáveis de ambiente)
     │
     ├── modelos/                (modelos ORM)
     │   ├── __init__.py
@@ -98,7 +98,7 @@ RegistroDeComandas/
     │
     ├── persistencia/
     │   ├── __init__.py
-    │   └── banco.py            (engine, criar_tabelas, criar_sessao)
+    │   └── banco.py            (carrega o .env, engine, criar_tabelas, criar_sessao)
     │
     ├── servicos/
     │   ├── __init__.py
@@ -112,6 +112,7 @@ RegistroDeComandas/
         ├── __init__.py
         ├── menu.py
         ├── tela.py
+        ├── entrada.py          (ler_int e ler_float, leitura validada)
         ├── menus/
         │   ├── __init__.py
         │   ├── menu_principal.py
@@ -254,6 +255,8 @@ TelaProdutos
 TelaAtendimentos
 ```
 
+`Menu` e `Tela` são classes abstratas (`ABC`) que obrigam as subclasses a implementar `executar()` e `exibir()`. As funções de leitura de dados digitados (`ler_int` e `ler_float`) ficam centralizadas em `interface/entrada.py` e são reutilizadas por todas as telas.
+
 ## 📊 Diagrama Entidade-Relacionamento
 
 ```mermaid
@@ -312,7 +315,8 @@ O projeto demonstra a aplicação dos seguintes conceitos de Programação Orien
 - Docstrings;
 - Organização em módulos e pacotes;
 - Persistência em banco de dados com ORM (SQLAlchemy);
-- Sessões, transações (`commit` / `rollback`) e context manager (`with`).
+- Sessões, transações (`commit` / `rollback`) e context manager (`with`);
+- Configuração por variáveis de ambiente (`.env`), sem credenciais no código.
 
 ## 🚀 Execução
 
@@ -329,13 +333,29 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Crie o banco de dados no MySQL (o sistema cria as tabelas, mas não o banco):
+
+```sql
+CREATE DATABASE lanchonete;
+```
+
+Copie o arquivo `.env.example` para `.env` e preencha o usuário e a senha do seu MySQL:
+
+```
+DB_USER=root
+DB_PASSWORD=sua_senha_aqui
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=lanchonete
+```
+
 Para executar o sistema, utilize:
 
 ```
 python main.py
 ```
 
-As tabelas são criadas automaticamente na primeira execução. Se a estrutura dos modelos for alterada durante o desenvolvimento, apague `dados/lanchonete.db` para recriá-las (os dados serão perdidos), pois `create_all()` não altera tabelas já existentes.
+As tabelas são criadas automaticamente na primeira execução. Se a estrutura dos modelos for alterada durante o desenvolvimento, apague as tabelas no MySQL para recriá-las (os dados serão perdidos), pois `create_all()` não altera tabelas já existentes.
 
 ## 🎯 Fluxo principal
 ```
@@ -371,7 +391,7 @@ Entidades ORM, relacionamentos e regras do domínio
 
 PERSISTÊNCIA
     ↓
-Configuração do banco (engine) e criação de sessões
+Configuração do banco MySQL (engine, .env) e criação de sessões
 
 SERVIÇOS
     ↓

@@ -2,19 +2,11 @@ from interface.tela import Tela
 from modelos.mesa import Mesa
 from aplicacao import Aplicacao
 from formatacao import formatar_moeda
+from interface.entrada import ler_int
 from excecoes.lanchonete_error import (
     AtendimentoNaoEncontradoError,
     LanchoneteError,
 )
-
-
-def _ler_int(mensagem: str) -> int:
-    while True:
-        try:
-            return int(input(mensagem))
-        except ValueError:
-            print("Valor inválido. Digite um número inteiro.")
-
 
 class TelaMesas(Tela):
     """Tela responsável pelas operações relacionadas às mesas."""
@@ -26,7 +18,7 @@ class TelaMesas(Tela):
         self.listar_mesas()
 
     def cadastrar_mesa(self) -> None:
-        numero = _ler_int("Número da mesa: ")
+        numero = ler_int("Número da mesa: ")
 
         try:
             self.__aplicacao.mesa_service.cadastrar_mesa(numero)
@@ -72,7 +64,7 @@ class TelaMesas(Tela):
         return f"Mesa {mesa.numero} - Disponível"
 
     def consultar_disponibilidade(self) -> None:
-        numero = _ler_int("Número da mesa: ")
+        numero = ler_int("Número da mesa: ")
         mesa = self.__aplicacao.mesa_service.localizar_mesa(numero)
 
         if mesa is None:
@@ -91,7 +83,7 @@ class TelaMesas(Tela):
             print("Situação: disponível para abertura de comanda.")
 
     def bloquear_mesa(self) -> None:
-        numero = _ler_int("Número da mesa: ")
+        numero = ler_int("Número da mesa: ")
         mesa = self.__aplicacao.mesa_service.localizar_mesa(numero)
 
         if mesa is None:
@@ -105,7 +97,7 @@ class TelaMesas(Tela):
             print(exc)
 
     def desbloquear_mesa(self) -> None:
-        numero = _ler_int("Número da mesa: ")
+        numero = ler_int("Número da mesa: ")
         mesa = self.__aplicacao.mesa_service.localizar_mesa(numero)
 
         if mesa is None:

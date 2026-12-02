@@ -71,8 +71,3 @@ class PagamentoInvalidoError(LanchoneteError):
 class AtendimentoNaoQuitadoError(LanchoneteError):
     """Indica que o atendimento ainda possui saldo pendente."""
     pass
-
-
-class PersistenciaError(LanchoneteError):
-    """Exceção base para erros na camada de persistência."""
-    pass

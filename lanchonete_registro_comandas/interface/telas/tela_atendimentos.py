@@ -2,23 +2,7 @@ from interface.tela import Tela
 from formatacao import formatar_moeda
 from aplicacao import Aplicacao
 from excecoes.lanchonete_error import LanchoneteError
-
-
-def _ler_int(mensagem: str) -> int:
-    while True:
-        try:
-            return int(input(mensagem))
-        except ValueError:
-            print("Valor inválido. Digite um número inteiro.")
-
-
-def _ler_float(mensagem: str) -> float:
-    while True:
-        try:
-            return float(input(mensagem).replace(",", "."))
-        except ValueError:
-            print("Valor inválido. Digite um número.")
-
+from interface.entrada import ler_int, ler_float
 
 class TelaAtendimentos(Tela):
     """Tela responsável pelas operações relacionadas aos atendimentos."""
@@ -36,7 +20,7 @@ class TelaAtendimentos(Tela):
         print(f"Total pago: {formatar_moeda(servico.total_geral_pagamentos())}")
 
     def _ler_mesa(self):
-        numero = _ler_int("Número da mesa: ")
+        numero = ler_int("Número da mesa: ")
         mesa = self.__aplicacao.mesa_service.localizar_mesa(numero)
         if mesa is None:
             print("Mesa não encontrada.")
@@ -93,7 +77,7 @@ class TelaAtendimentos(Tela):
         if atendimento is None:
             return
 
-        codigo = _ler_int("Código do produto: ")
+        codigo = ler_int("Código do produto: ")
 
         try:
             produto = self.__aplicacao.produto_service.localizar_produto(codigo)
@@ -101,11 +85,12 @@ class TelaAtendimentos(Tela):
             print(exc)
             return
 
+        # Avisa logo, antes de pedir a quantidade.
         if not produto.disponivel:
             print("Esse produto está indisponível.")
             return
 
-        quantidade = _ler_int("Quantidade: ")
+        quantidade = ler_int("Quantidade: ")
 
         try:
             self.__aplicacao.pedido_service.registrar_pedido(
@@ -120,7 +105,7 @@ class TelaAtendimentos(Tela):
         if atendimento is None:
             return
 
-        valor = _ler_float("Valor do pagamento: ")
+        valor = ler_float("Valor do pagamento: ")
 
         try:
             self.__aplicacao.pagamento_service.registrar_pagamento(
